@@ -37,6 +37,15 @@ export default async function WorkspaceSectionPage({
           v4 admin experience is being built.
         </p>
         <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <Link
+            href={`/${workspace.slug}/ledger`}
+            className="rounded-xl border border-neutral-400 p-5 transition-colors hover:border-neutral-900"
+          >
+            <div className="text-base font-bold">Autopilot Ledger</div>
+            <div className="mt-1 text-xs text-neutral-500">
+              Agent autonomy levels, ceilings, and track records
+            </div>
+          </Link>
           {ADMIN_LINKS.map((link) => (
             <Link
               key={link.href}

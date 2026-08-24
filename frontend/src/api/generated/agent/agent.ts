@@ -21,6 +21,9 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  ActionRequestCreate,
+  ActionRequestResult,
+  AgentActionPolicyRead,
   AgentCreate,
   AgentHealthStatusResponse,
   AgentNudge,
@@ -33,12 +36,14 @@ import type {
   BoardOnboardingAgentQuestion,
   BoardOnboardingRead,
   BoardRead,
+  BoardWebhookPayloadRead,
   GatewayLeadBroadcastRequest,
   GatewayLeadBroadcastResponse,
   GatewayLeadMessageRequest,
   GatewayLeadMessageResponse,
   GatewayMainAskUserRequest,
   GatewayMainAskUserResponse,
+  GetWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetParams,
   HTTPValidationError,
   LLMErrorResponse,
   LimitOffsetPageTypeVarCustomizedAgentRead,
@@ -67,6 +72,328 @@ import { customFetch } from "../../mutator";
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
+/**
+ * Return the calling agent's autonomy level and ceiling per action class.
+ * @summary List my autonomy policies
+ */
+export type listMyPoliciesApiV1AgentActionsPoliciesGetResponse200 = {
+  data: AgentActionPolicyRead[];
+  status: 200;
+};
+
+export type listMyPoliciesApiV1AgentActionsPoliciesGetResponse422 = {
+  data: HTTPValidationError;
+  status: 422;
+};
+
+export type listMyPoliciesApiV1AgentActionsPoliciesGetResponseSuccess =
+  listMyPoliciesApiV1AgentActionsPoliciesGetResponse200 & {
+    headers: Headers;
+  };
+export type listMyPoliciesApiV1AgentActionsPoliciesGetResponseError =
+  listMyPoliciesApiV1AgentActionsPoliciesGetResponse422 & {
+    headers: Headers;
+  };
+
+export type listMyPoliciesApiV1AgentActionsPoliciesGetResponse =
+  | listMyPoliciesApiV1AgentActionsPoliciesGetResponseSuccess
+  | listMyPoliciesApiV1AgentActionsPoliciesGetResponseError;
+
+export const getListMyPoliciesApiV1AgentActionsPoliciesGetUrl = () => {
+  return `/api/v1/agent/actions/policies`;
+};
+
+export const listMyPoliciesApiV1AgentActionsPoliciesGet = async (
+  options?: RequestInit,
+): Promise<listMyPoliciesApiV1AgentActionsPoliciesGetResponse> => {
+  return customFetch<listMyPoliciesApiV1AgentActionsPoliciesGetResponse>(
+    getListMyPoliciesApiV1AgentActionsPoliciesGetUrl(),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getListMyPoliciesApiV1AgentActionsPoliciesGetQueryKey = () => {
+  return [`/api/v1/agent/actions/policies`] as const;
+};
+
+export const getListMyPoliciesApiV1AgentActionsPoliciesGetQueryOptions = <
+  TData = Awaited<
+    ReturnType<typeof listMyPoliciesApiV1AgentActionsPoliciesGet>
+  >,
+  TError = HTTPValidationError,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof listMyPoliciesApiV1AgentActionsPoliciesGet>>,
+      TError,
+      TData
+    >
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getListMyPoliciesApiV1AgentActionsPoliciesGetQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listMyPoliciesApiV1AgentActionsPoliciesGet>>
+  > = ({ signal }) =>
+    listMyPoliciesApiV1AgentActionsPoliciesGet({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listMyPoliciesApiV1AgentActionsPoliciesGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListMyPoliciesApiV1AgentActionsPoliciesGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listMyPoliciesApiV1AgentActionsPoliciesGet>>
+>;
+export type ListMyPoliciesApiV1AgentActionsPoliciesGetQueryError =
+  HTTPValidationError;
+
+export function useListMyPoliciesApiV1AgentActionsPoliciesGet<
+  TData = Awaited<
+    ReturnType<typeof listMyPoliciesApiV1AgentActionsPoliciesGet>
+  >,
+  TError = HTTPValidationError,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listMyPoliciesApiV1AgentActionsPoliciesGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<
+            ReturnType<typeof listMyPoliciesApiV1AgentActionsPoliciesGet>
+          >,
+          TError,
+          Awaited<ReturnType<typeof listMyPoliciesApiV1AgentActionsPoliciesGet>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListMyPoliciesApiV1AgentActionsPoliciesGet<
+  TData = Awaited<
+    ReturnType<typeof listMyPoliciesApiV1AgentActionsPoliciesGet>
+  >,
+  TError = HTTPValidationError,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listMyPoliciesApiV1AgentActionsPoliciesGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<
+            ReturnType<typeof listMyPoliciesApiV1AgentActionsPoliciesGet>
+          >,
+          TError,
+          Awaited<ReturnType<typeof listMyPoliciesApiV1AgentActionsPoliciesGet>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListMyPoliciesApiV1AgentActionsPoliciesGet<
+  TData = Awaited<
+    ReturnType<typeof listMyPoliciesApiV1AgentActionsPoliciesGet>
+  >,
+  TError = HTTPValidationError,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listMyPoliciesApiV1AgentActionsPoliciesGet>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * @summary List my autonomy policies
+ */
+
+export function useListMyPoliciesApiV1AgentActionsPoliciesGet<
+  TData = Awaited<
+    ReturnType<typeof listMyPoliciesApiV1AgentActionsPoliciesGet>
+  >,
+  TError = HTTPValidationError,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listMyPoliciesApiV1AgentActionsPoliciesGet>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions =
+    getListMyPoliciesApiV1AgentActionsPoliciesGetQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Ask whether the calling agent may perform an action of the given class. Depending on the agent's earned autonomy the request executes, becomes a pending approval, or is refused as manual-only.
+ * @summary Request a governed action
+ */
+export type requestActionApiV1AgentActionsRequestsPostResponse200 = {
+  data: ActionRequestResult;
+  status: 200;
+};
+
+export type requestActionApiV1AgentActionsRequestsPostResponse422 = {
+  data: HTTPValidationError;
+  status: 422;
+};
+
+export type requestActionApiV1AgentActionsRequestsPostResponseSuccess =
+  requestActionApiV1AgentActionsRequestsPostResponse200 & {
+    headers: Headers;
+  };
+export type requestActionApiV1AgentActionsRequestsPostResponseError =
+  requestActionApiV1AgentActionsRequestsPostResponse422 & {
+    headers: Headers;
+  };
+
+export type requestActionApiV1AgentActionsRequestsPostResponse =
+  | requestActionApiV1AgentActionsRequestsPostResponseSuccess
+  | requestActionApiV1AgentActionsRequestsPostResponseError;
+
+export const getRequestActionApiV1AgentActionsRequestsPostUrl = () => {
+  return `/api/v1/agent/actions/requests`;
+};
+
+export const requestActionApiV1AgentActionsRequestsPost = async (
+  actionRequestCreate: ActionRequestCreate,
+  options?: RequestInit,
+): Promise<requestActionApiV1AgentActionsRequestsPostResponse> => {
+  return customFetch<requestActionApiV1AgentActionsRequestsPostResponse>(
+    getRequestActionApiV1AgentActionsRequestsPostUrl(),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(actionRequestCreate),
+    },
+  );
+};
+
+export const getRequestActionApiV1AgentActionsRequestsPostMutationOptions = <
+  TError = HTTPValidationError,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof requestActionApiV1AgentActionsRequestsPost>>,
+    TError,
+    { data: ActionRequestCreate },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof requestActionApiV1AgentActionsRequestsPost>>,
+  TError,
+  { data: ActionRequestCreate },
+  TContext
+> => {
+  const mutationKey = ["requestActionApiV1AgentActionsRequestsPost"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof requestActionApiV1AgentActionsRequestsPost>>,
+    { data: ActionRequestCreate }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return requestActionApiV1AgentActionsRequestsPost(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RequestActionApiV1AgentActionsRequestsPostMutationResult =
+  NonNullable<
+    Awaited<ReturnType<typeof requestActionApiV1AgentActionsRequestsPost>>
+  >;
+export type RequestActionApiV1AgentActionsRequestsPostMutationBody =
+  ActionRequestCreate;
+export type RequestActionApiV1AgentActionsRequestsPostMutationError =
+  HTTPValidationError;
+
+/**
+ * @summary Request a governed action
+ */
+export const useRequestActionApiV1AgentActionsRequestsPost = <
+  TError = HTTPValidationError,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof requestActionApiV1AgentActionsRequestsPost>>,
+      TError,
+      { data: ActionRequestCreate },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof requestActionApiV1AgentActionsRequestsPost>>,
+  TError,
+  { data: ActionRequestCreate },
+  TContext
+> => {
+  return useMutation(
+    getRequestActionApiV1AgentActionsRequestsPostMutationOptions(options),
+    queryClient,
+  );
+};
 /**
  * Return agents visible to the caller, optionally filtered by board.
 
@@ -4035,6 +4362,358 @@ export const useCreateTaskCommentApiV1AgentBoardsBoardIdTasksTaskIdCommentsPost 
       queryClient,
     );
   };
+/**
+ * Fetch a stored webhook payload (agent-accessible, read-only).
+
+This enables board-scoped agents to backfill dropped webhook events and enforce
+idempotency by inspecting previously received payloads.
+
+If `max_chars` is provided and the serialized payload exceeds the limit,
+the response payload is returned as a truncated string preview.
+ * @summary Get Webhook Payload
+ */
+export type getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetResponse200 =
+  {
+    data: BoardWebhookPayloadRead;
+    status: 200;
+  };
+
+export type getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetResponse422 =
+  {
+    data: HTTPValidationError;
+    status: 422;
+  };
+
+export type getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetResponseSuccess =
+  getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetResponse200 & {
+    headers: Headers;
+  };
+export type getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetResponseError =
+  getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetResponse422 & {
+    headers: Headers;
+  };
+
+export type getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetResponse =
+
+    | getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetResponseSuccess
+    | getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetResponseError;
+
+export const getGetWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetUrl =
+  (
+    boardId: string,
+    webhookId: string,
+    payloadId: string,
+    params?: GetWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetParams,
+  ) => {
+    const normalizedParams = new URLSearchParams();
+
+    Object.entries(params || {}).forEach(([key, value]) => {
+      if (value !== undefined) {
+        normalizedParams.append(
+          key,
+          value === null ? "null" : value.toString(),
+        );
+      }
+    });
+
+    const stringifiedParams = normalizedParams.toString();
+
+    return stringifiedParams.length > 0
+      ? `/api/v1/agent/boards/${boardId}/webhooks/${webhookId}/payloads/${payloadId}?${stringifiedParams}`
+      : `/api/v1/agent/boards/${boardId}/webhooks/${webhookId}/payloads/${payloadId}`;
+  };
+
+export const getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGet =
+  async (
+    boardId: string,
+    webhookId: string,
+    payloadId: string,
+    params?: GetWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetParams,
+    options?: RequestInit,
+  ): Promise<getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetResponse> => {
+    return customFetch<getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetResponse>(
+      getGetWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetUrl(
+        boardId,
+        webhookId,
+        payloadId,
+        params,
+      ),
+      {
+        ...options,
+        method: "GET",
+      },
+    );
+  };
+
+export const getGetWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetQueryKey =
+  (
+    boardId: string,
+    webhookId: string,
+    payloadId: string,
+    params?: GetWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetParams,
+  ) => {
+    return [
+      `/api/v1/agent/boards/${boardId}/webhooks/${webhookId}/payloads/${payloadId}`,
+      ...(params ? [params] : []),
+    ] as const;
+  };
+
+export const getGetWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetQueryOptions =
+  <
+    TData = Awaited<
+      ReturnType<
+        typeof getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGet
+      >
+    >,
+    TError = HTTPValidationError,
+  >(
+    boardId: string,
+    webhookId: string,
+    payloadId: string,
+    params?: GetWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetParams,
+    options?: {
+      query?: Partial<
+        UseQueryOptions<
+          Awaited<
+            ReturnType<
+              typeof getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGet
+            >
+          >,
+          TError,
+          TData
+        >
+      >;
+      request?: SecondParameter<typeof customFetch>;
+    },
+  ) => {
+    const { query: queryOptions, request: requestOptions } = options ?? {};
+
+    const queryKey =
+      queryOptions?.queryKey ??
+      getGetWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetQueryKey(
+        boardId,
+        webhookId,
+        payloadId,
+        params,
+      );
+
+    const queryFn: QueryFunction<
+      Awaited<
+        ReturnType<
+          typeof getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGet
+        >
+      >
+    > = ({ signal }) =>
+      getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGet(
+        boardId,
+        webhookId,
+        payloadId,
+        params,
+        { signal, ...requestOptions },
+      );
+
+    return {
+      queryKey,
+      queryFn,
+      enabled: !!(boardId && webhookId && payloadId),
+      ...queryOptions,
+    } as UseQueryOptions<
+      Awaited<
+        ReturnType<
+          typeof getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGet
+        >
+      >,
+      TError,
+      TData
+    > & { queryKey: DataTag<QueryKey, TData, TError> };
+  };
+
+export type GetWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetQueryResult =
+  NonNullable<
+    Awaited<
+      ReturnType<
+        typeof getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGet
+      >
+    >
+  >;
+export type GetWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetQueryError =
+  HTTPValidationError;
+
+export function useGetWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGet<
+  TData = Awaited<
+    ReturnType<
+      typeof getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGet
+    >
+  >,
+  TError = HTTPValidationError,
+>(
+  boardId: string,
+  webhookId: string,
+  payloadId: string,
+  params:
+    | undefined
+    | GetWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGet
+          >
+        >,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<
+            ReturnType<
+              typeof getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGet
+            >
+          >,
+          TError,
+          Awaited<
+            ReturnType<
+              typeof getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGet
+            >
+          >
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGet<
+  TData = Awaited<
+    ReturnType<
+      typeof getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGet
+    >
+  >,
+  TError = HTTPValidationError,
+>(
+  boardId: string,
+  webhookId: string,
+  payloadId: string,
+  params?: GetWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGet
+          >
+        >,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<
+            ReturnType<
+              typeof getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGet
+            >
+          >,
+          TError,
+          Awaited<
+            ReturnType<
+              typeof getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGet
+            >
+          >
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGet<
+  TData = Awaited<
+    ReturnType<
+      typeof getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGet
+    >
+  >,
+  TError = HTTPValidationError,
+>(
+  boardId: string,
+  webhookId: string,
+  payloadId: string,
+  params?: GetWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGet
+          >
+        >,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * @summary Get Webhook Payload
+ */
+
+export function useGetWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGet<
+  TData = Awaited<
+    ReturnType<
+      typeof getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGet
+    >
+  >,
+  TError = HTTPValidationError,
+>(
+  boardId: string,
+  webhookId: string,
+  payloadId: string,
+  params?: GetWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof getWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGet
+          >
+        >,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions =
+    getGetWebhookPayloadApiV1AgentBoardsBoardIdWebhooksWebhookIdPayloadsPayloadIdGetQueryOptions(
+      boardId,
+      webhookId,
+      payloadId,
+      params,
+      options,
+    );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
 /**
  * Route a direct lead handoff or question from an agent to the board lead.
 

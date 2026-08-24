@@ -30,6 +30,7 @@ from app.models.tasks import Task
 from app.schemas.approvals import ApprovalCreate, ApprovalRead, ApprovalStatus, ApprovalUpdate
 from app.schemas.pagination import DefaultLimitOffsetPage
 from app.services.activity_log import record_activity
+from app.services.agent_policies import record_approval_resolution as record_policy_resolution
 from app.services.approval_task_links import (
     load_task_ids_by_approval,
     lock_tasks_for_approval,
@@ -470,6 +471,13 @@ async def update_approval(
     await session.commit()
     await session.refresh(approval)
     if approval.status in {"approved", "rejected"} and approval.status != prior_status:
+        try:
+            await record_policy_resolution(session, approval)
+        except Exception:
+            logger.exception(
+                "approval.policy_track_record_failed approval_id=%s",
+                approval.id,
+            )
         try:
             await _notify_lead_on_approval_resolution(
                 session=session,

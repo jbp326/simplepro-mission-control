@@ -21,6 +21,8 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  AgentActionPolicyRead,
+  AgentActionPolicyUpdate,
   AgentCreate,
   AgentHeartbeat,
   AgentHeartbeatCreate,
@@ -1307,6 +1309,407 @@ export const useHeartbeatAgentApiV1AgentsAgentIdHeartbeatPost = <
 > => {
   return useMutation(
     getHeartbeatAgentApiV1AgentsAgentIdHeartbeatPostMutationOptions(options),
+    queryClient,
+  );
+};
+/**
+ * List an agent's autonomy policies per governed action class.
+ * @summary List Agent Policies
+ */
+export type listAgentPoliciesApiV1AgentsAgentIdPoliciesGetResponse200 = {
+  data: AgentActionPolicyRead[];
+  status: 200;
+};
+
+export type listAgentPoliciesApiV1AgentsAgentIdPoliciesGetResponse422 = {
+  data: HTTPValidationError;
+  status: 422;
+};
+
+export type listAgentPoliciesApiV1AgentsAgentIdPoliciesGetResponseSuccess =
+  listAgentPoliciesApiV1AgentsAgentIdPoliciesGetResponse200 & {
+    headers: Headers;
+  };
+export type listAgentPoliciesApiV1AgentsAgentIdPoliciesGetResponseError =
+  listAgentPoliciesApiV1AgentsAgentIdPoliciesGetResponse422 & {
+    headers: Headers;
+  };
+
+export type listAgentPoliciesApiV1AgentsAgentIdPoliciesGetResponse =
+  | listAgentPoliciesApiV1AgentsAgentIdPoliciesGetResponseSuccess
+  | listAgentPoliciesApiV1AgentsAgentIdPoliciesGetResponseError;
+
+export const getListAgentPoliciesApiV1AgentsAgentIdPoliciesGetUrl = (
+  agentId: string,
+) => {
+  return `/api/v1/agents/${agentId}/policies`;
+};
+
+export const listAgentPoliciesApiV1AgentsAgentIdPoliciesGet = async (
+  agentId: string,
+  options?: RequestInit,
+): Promise<listAgentPoliciesApiV1AgentsAgentIdPoliciesGetResponse> => {
+  return customFetch<listAgentPoliciesApiV1AgentsAgentIdPoliciesGetResponse>(
+    getListAgentPoliciesApiV1AgentsAgentIdPoliciesGetUrl(agentId),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getListAgentPoliciesApiV1AgentsAgentIdPoliciesGetQueryKey = (
+  agentId: string,
+) => {
+  return [`/api/v1/agents/${agentId}/policies`] as const;
+};
+
+export const getListAgentPoliciesApiV1AgentsAgentIdPoliciesGetQueryOptions = <
+  TData = Awaited<
+    ReturnType<typeof listAgentPoliciesApiV1AgentsAgentIdPoliciesGet>
+  >,
+  TError = HTTPValidationError,
+>(
+  agentId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<typeof listAgentPoliciesApiV1AgentsAgentIdPoliciesGet>
+        >,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getListAgentPoliciesApiV1AgentsAgentIdPoliciesGetQueryKey(agentId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listAgentPoliciesApiV1AgentsAgentIdPoliciesGet>>
+  > = ({ signal }) =>
+    listAgentPoliciesApiV1AgentsAgentIdPoliciesGet(agentId, {
+      signal,
+      ...requestOptions,
+    });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!agentId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof listAgentPoliciesApiV1AgentsAgentIdPoliciesGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListAgentPoliciesApiV1AgentsAgentIdPoliciesGetQueryResult =
+  NonNullable<
+    Awaited<ReturnType<typeof listAgentPoliciesApiV1AgentsAgentIdPoliciesGet>>
+  >;
+export type ListAgentPoliciesApiV1AgentsAgentIdPoliciesGetQueryError =
+  HTTPValidationError;
+
+export function useListAgentPoliciesApiV1AgentsAgentIdPoliciesGet<
+  TData = Awaited<
+    ReturnType<typeof listAgentPoliciesApiV1AgentsAgentIdPoliciesGet>
+  >,
+  TError = HTTPValidationError,
+>(
+  agentId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<typeof listAgentPoliciesApiV1AgentsAgentIdPoliciesGet>
+        >,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<
+            ReturnType<typeof listAgentPoliciesApiV1AgentsAgentIdPoliciesGet>
+          >,
+          TError,
+          Awaited<
+            ReturnType<typeof listAgentPoliciesApiV1AgentsAgentIdPoliciesGet>
+          >
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListAgentPoliciesApiV1AgentsAgentIdPoliciesGet<
+  TData = Awaited<
+    ReturnType<typeof listAgentPoliciesApiV1AgentsAgentIdPoliciesGet>
+  >,
+  TError = HTTPValidationError,
+>(
+  agentId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<typeof listAgentPoliciesApiV1AgentsAgentIdPoliciesGet>
+        >,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<
+            ReturnType<typeof listAgentPoliciesApiV1AgentsAgentIdPoliciesGet>
+          >,
+          TError,
+          Awaited<
+            ReturnType<typeof listAgentPoliciesApiV1AgentsAgentIdPoliciesGet>
+          >
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListAgentPoliciesApiV1AgentsAgentIdPoliciesGet<
+  TData = Awaited<
+    ReturnType<typeof listAgentPoliciesApiV1AgentsAgentIdPoliciesGet>
+  >,
+  TError = HTTPValidationError,
+>(
+  agentId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<typeof listAgentPoliciesApiV1AgentsAgentIdPoliciesGet>
+        >,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * @summary List Agent Policies
+ */
+
+export function useListAgentPoliciesApiV1AgentsAgentIdPoliciesGet<
+  TData = Awaited<
+    ReturnType<typeof listAgentPoliciesApiV1AgentsAgentIdPoliciesGet>
+  >,
+  TError = HTTPValidationError,
+>(
+  agentId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<typeof listAgentPoliciesApiV1AgentsAgentIdPoliciesGet>
+        >,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions =
+    getListAgentPoliciesApiV1AgentsAgentIdPoliciesGetQueryOptions(
+      agentId,
+      options,
+    );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Set an agent's autonomy level for one action class (ceiling enforced).
+ * @summary Update Agent Policy
+ */
+export type updateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatchResponse200 =
+  {
+    data: AgentActionPolicyRead;
+    status: 200;
+  };
+
+export type updateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatchResponse422 =
+  {
+    data: HTTPValidationError;
+    status: 422;
+  };
+
+export type updateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatchResponseSuccess =
+  updateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatchResponse200 & {
+    headers: Headers;
+  };
+export type updateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatchResponseError =
+  updateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatchResponse422 & {
+    headers: Headers;
+  };
+
+export type updateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatchResponse =
+
+    | updateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatchResponseSuccess
+    | updateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatchResponseError;
+
+export const getUpdateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatchUrl =
+  (agentId: string, actionClass: string) => {
+    return `/api/v1/agents/${agentId}/policies/${actionClass}`;
+  };
+
+export const updateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatch =
+  async (
+    agentId: string,
+    actionClass: string,
+    agentActionPolicyUpdate: AgentActionPolicyUpdate,
+    options?: RequestInit,
+  ): Promise<updateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatchResponse> => {
+    return customFetch<updateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatchResponse>(
+      getUpdateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatchUrl(
+        agentId,
+        actionClass,
+      ),
+      {
+        ...options,
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", ...options?.headers },
+        body: JSON.stringify(agentActionPolicyUpdate),
+      },
+    );
+  };
+
+export const getUpdateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatchMutationOptions =
+  <TError = HTTPValidationError, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<
+          typeof updateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatch
+        >
+      >,
+      TError,
+      { agentId: string; actionClass: string; data: AgentActionPolicyUpdate },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  }): UseMutationOptions<
+    Awaited<
+      ReturnType<
+        typeof updateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatch
+      >
+    >,
+    TError,
+    { agentId: string; actionClass: string; data: AgentActionPolicyUpdate },
+    TContext
+  > => {
+    const mutationKey = [
+      "updateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatch",
+    ];
+    const { mutation: mutationOptions, request: requestOptions } = options
+      ? options.mutation &&
+        "mutationKey" in options.mutation &&
+        options.mutation.mutationKey
+        ? options
+        : { ...options, mutation: { ...options.mutation, mutationKey } }
+      : { mutation: { mutationKey }, request: undefined };
+
+    const mutationFn: MutationFunction<
+      Awaited<
+        ReturnType<
+          typeof updateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatch
+        >
+      >,
+      { agentId: string; actionClass: string; data: AgentActionPolicyUpdate }
+    > = (props) => {
+      const { agentId, actionClass, data } = props ?? {};
+
+      return updateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatch(
+        agentId,
+        actionClass,
+        data,
+        requestOptions,
+      );
+    };
+
+    return { mutationFn, ...mutationOptions };
+  };
+
+export type UpdateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatchMutationResult =
+  NonNullable<
+    Awaited<
+      ReturnType<
+        typeof updateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatch
+      >
+    >
+  >;
+export type UpdateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatchMutationBody =
+  AgentActionPolicyUpdate;
+export type UpdateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatchMutationError =
+  HTTPValidationError;
+
+/**
+ * @summary Update Agent Policy
+ */
+export const useUpdateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatch = <
+  TError = HTTPValidationError,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<
+          typeof updateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatch
+        >
+      >,
+      TError,
+      { agentId: string; actionClass: string; data: AgentActionPolicyUpdate },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<
+    ReturnType<
+      typeof updateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatch
+    >
+  >,
+  TError,
+  { agentId: string; actionClass: string; data: AgentActionPolicyUpdate },
+  TContext
+> => {
+  return useMutation(
+    getUpdateAgentPolicyApiV1AgentsAgentIdPoliciesActionClassPatchMutationOptions(
+      options,
+    ),
     queryClient,
   );
 };

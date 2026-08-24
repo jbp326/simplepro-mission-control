@@ -6,12 +6,16 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sse_starlette.sse import EventSourceResponse
 
 from app.api.deps import ActorContext, require_org_admin, require_user_or_agent
 from app.core.auth import AuthContext, get_auth_context
 from app.db.session import get_session
+from app.schemas.agent_policies import (
+    AgentActionPolicyRead,
+    AgentActionPolicyUpdate,
+)
 from app.schemas.agents import (
     AgentCreate,
     AgentHeartbeat,
@@ -21,6 +25,7 @@ from app.schemas.agents import (
 )
 from app.schemas.common import OkResponse
 from app.schemas.pagination import DefaultLimitOffsetPage
+from app.services import agent_policies as agent_policy_service
 from app.services.openclaw.provisioning_db import AgentLifecycleService, AgentUpdateOptions
 from app.services.organizations import OrganizationContext
 
@@ -166,3 +171,51 @@ async def delete_agent(
     """Delete an agent and clean related task state."""
     service = AgentLifecycleService(session)
     return await service.delete_agent(agent_id=agent_id, ctx=ctx)
+
+
+@router.get(
+    "/{agent_id}/policies",
+    response_model=list[AgentActionPolicyRead],
+)
+async def list_agent_policies(
+    agent_id: str,
+    session: AsyncSession = SESSION_DEP,
+    ctx: OrganizationContext = ORG_ADMIN_DEP,
+) -> list[AgentActionPolicyRead]:
+    """List an agent's autonomy policies per governed action class."""
+    service = AgentLifecycleService(session)
+    agent = await service.get_agent(agent_id=agent_id, ctx=ctx)
+    policies = await agent_policy_service.list_policies(session, agent.id)
+    return [
+        AgentActionPolicyRead(**agent_policy_service.policy_read_fields(policy))
+        for policy in policies
+    ]
+
+
+@router.patch(
+    "/{agent_id}/policies/{action_class}",
+    response_model=AgentActionPolicyRead,
+)
+async def update_agent_policy(
+    agent_id: str,
+    action_class: str,
+    payload: AgentActionPolicyUpdate,
+    session: AsyncSession = SESSION_DEP,
+    ctx: OrganizationContext = ORG_ADMIN_DEP,
+) -> AgentActionPolicyRead:
+    """Set an agent's autonomy level for one action class (ceiling enforced)."""
+    service = AgentLifecycleService(session)
+    agent = await service.get_agent(agent_id=agent_id, ctx=ctx)
+    try:
+        policy = await agent_policy_service.set_policy_level(
+            session,
+            agent.id,
+            action_class,
+            payload.autonomy_level,
+        )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=str(exc),
+        ) from exc
+    return AgentActionPolicyRead(**agent_policy_service.policy_read_fields(policy))

@@ -21,8 +21,12 @@ export interface AgentUpdate {
   identity_template?: string | null;
   /** Whether this agent is treated as the board gateway main. */
   is_gateway_main?: boolean | null;
+  /** Optional replacement model identifier. */
+  model_name?: string | null;
   /** Optional replacement display name. */
   name?: string | null;
+  /** Optional replacement runtime vendor. */
+  provider?: string | null;
   /** Optional replacement soul template. */
   soul_template?: string | null;
   /** Optional replacement lifecycle status. */

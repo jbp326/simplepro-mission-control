@@ -76,6 +76,16 @@ class AgentBase(SQLModel):
         description="Human-readable agent display name.",
         examples=["Ops triage lead"],
     )
+    provider: str | None = Field(
+        default=None,
+        description="Runtime vendor powering this agent (e.g. anthropic, xai, openai, openclaw).",
+        examples=["xai"],
+    )
+    model_name: str | None = Field(
+        default=None,
+        description="Model identifier used by the agent runtime.",
+        examples=["grok-4"],
+    )
     status: str = Field(
         default="provisioning",
         description="Current lifecycle state used by coordinator logic.",
@@ -164,6 +174,16 @@ class AgentUpdate(SQLModel):
         default=None,
         description="Optional replacement display name.",
         examples=["Ops triage lead"],
+    )
+    provider: str | None = Field(
+        default=None,
+        description="Optional replacement runtime vendor.",
+        examples=["xai"],
+    )
+    model_name: str | None = Field(
+        default=None,
+        description="Optional replacement model identifier.",
+        examples=["grok-4"],
     )
     status: str | None = Field(
         default=None,

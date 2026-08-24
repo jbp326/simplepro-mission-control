@@ -19,11 +19,15 @@ export interface AgentCreate {
   identity_profile?: AgentCreateIdentityProfile;
   /** Template that helps define initial intent and behavior. */
   identity_template?: string | null;
+  /** Model identifier used by the agent runtime. */
+  model_name?: string | null;
   /**
    * Human-readable agent display name.
    * @minLength 1
    */
   name: string;
+  /** Runtime vendor powering this agent (e.g. anthropic, xai, openai, openclaw). */
+  provider?: string | null;
   /** Template representing deeper agent instructions. */
   soul_template?: string | null;
   /** Current lifecycle state used by coordinator logic. */
