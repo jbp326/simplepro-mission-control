@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Generic, TypeVar
+from uuid import UUID
 
 from sqlalchemy import false
 from sqlmodel import SQLModel, col
@@ -65,8 +66,29 @@ class ModelManager(Generic[ModelT]):
         """Return queryset filtered by a set/list/tuple of identifiers."""
         return self.by_field_in(self.id_field, obj_ids)
 
+    def _coerce_field_value(self, field_name: str, value: object) -> object:
+        """Coerce string identifiers to UUID for UUID-typed columns.
+
+        Postgres drivers accept UUID strings for uuid columns; SQLite's Uuid
+        type does not. Coercing here keeps id lookups portable across both.
+        Invalid UUID strings are passed through unchanged so behavior for
+        malformed input is unaffected.
+        """
+        column = col(getattr(self.model, field_name))
+        try:
+            python_type = column.type.python_type
+        except (AttributeError, NotImplementedError):
+            return value
+        if python_type is UUID and isinstance(value, str):
+            try:
+                return UUID(value)
+            except ValueError:
+                return value
+        return value
+
     def by_field(self, field_name: str, value: object) -> QuerySet[ModelT]:
         """Return queryset filtered by a single field equality check."""
+        value = self._coerce_field_value(field_name, value)
         return self.filter(col(getattr(self.model, field_name)) == value)
 
     def by_field_in(
@@ -75,7 +97,7 @@ class ModelManager(Generic[ModelT]):
         values: Iterable[object],
     ) -> QuerySet[ModelT]:
         """Return queryset filtered by `field IN values` semantics."""
-        seq = tuple(values)
+        seq = tuple(self._coerce_field_value(field_name, value) for value in values)
         if not seq:
             return self.none()
         return self.filter(col(getattr(self.model, field_name)).in_(seq))
